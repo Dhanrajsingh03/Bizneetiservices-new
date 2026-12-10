@@ -1,7 +1,6 @@
 import { useEffect, useRef, type CSSProperties } from 'react';
-import { ArrowUpRight, Check, Sparkles } from 'lucide-react';
-import { OFFERS, inr, waLink } from '@/data/site';
-import { OffersStop } from './TravelCards';
+import { ArrowUpRight, Check, Clock, Phone, ShieldCheck, Sparkles } from 'lucide-react';
+import { OFFERS, SITE, inr, waLink } from '@/data/site';
 import OfferDemo from './OfferDemo';
 
 /**
@@ -26,7 +25,13 @@ export default function Offers() {
 
     // demos play when their card arrives
     const io = new IntersectionObserver(
-      (entries) => entries.forEach((e) => e.isIntersecting && e.target.setAttribute('data-on', '')),
+      (entries) =>
+        entries.forEach((e) => {
+          if (!e.isIntersecting) return;
+          // on desktop the travelling card turns into the first package card and switches it on itself
+          if (e.target.matches('[data-morph="in"]') && document.documentElement.classList.contains('travel-on')) return;
+          e.target.setAttribute('data-on', '');
+        }),
       { threshold: 0.35 }
     );
     cards.forEach((c) => io.observe(c));
@@ -38,23 +43,53 @@ export default function Offers() {
       for (let i = 0; i < cards.length - 1; i++) {
         const a = cards[i].getBoundingClientRect();
         const b = cards[i + 1].getBoundingClientRect();
-        const p = Math.min(1, Math.max(0, 1 - (b.top - a.top) / a.height));
+        // --shut: the next card is closing into the travelling card, so this one comes back to full size
+        const shut = parseFloat(cards[i + 1].style.getPropertyValue('--shut')) || 0;
+        const p = Math.min(1, Math.max(0, 1 - (b.top - a.top) / a.height)) * (1 - shut);
         cards[i].style.setProperty('--cover', p.toFixed(3));
       }
     };
     const onScroll = () => {
       if (!raf) raf = requestAnimationFrame(frame);
     };
+    // pointer spotlight + slight demo parallax (mouse only, one listener, CSS vars)
+    let pr = 0;
+    let pe: PointerEvent | null = null;
+    const paint = () => {
+      pr = 0;
+      const ev = pe;
+      if (!ev) return;
+      const inner = (ev.target as Element).closest?.('.ps-inner') as HTMLElement | null;
+      if (!inner) return;
+      const r = inner.getBoundingClientRect();
+      const px = (ev.clientX - r.left) / r.width;
+      const py = (ev.clientY - r.top) / r.height;
+      inner.style.setProperty('--mx', `${(px * 100).toFixed(1)}%`);
+      inner.style.setProperty('--my', `${(py * 100).toFixed(1)}%`);
+      inner.style.setProperty('--dx', (px - 0.5).toFixed(3));
+      inner.style.setProperty('--dy', (py - 0.5).toFixed(3));
+    };
+    const onMove = (ev: PointerEvent) => {
+      if (ev.pointerType !== 'mouse') return;
+      pe = ev;
+      if (!pr) pr = requestAnimationFrame(paint);
+    };
+    el.addEventListener('pointermove', onMove, { passive: true });
+
     if (!reduce) {
       window.addEventListener('scroll', onScroll, { passive: true });
       window.addEventListener('resize', onScroll);
+      window.addEventListener('bz:stack', onScroll);
       frame();
     }
     return () => {
       io.disconnect();
       cancelAnimationFrame(raf);
+      cancelAnimationFrame(pr);
+      el.removeEventListener('pointermove', onMove);
       window.removeEventListener('scroll', onScroll);
       window.removeEventListener('resize', onScroll);
+      window.removeEventListener('bz:stack', onScroll);
     };
   }, []);
 
@@ -63,7 +98,7 @@ export default function Offers() {
   return (
     <section id="packages" aria-labelledby="packages-title" className="ps">
       <div className="mx-auto max-w-7xl px-5 sm:px-8">
-        <div className="grid items-center gap-6 lg:grid-cols-[1fr_auto] lg:gap-12">
+        <div>
           <div>
             <div data-reveal="up">
               <p className="ps-kicker">
@@ -80,13 +115,22 @@ export default function Offers() {
               one tap.
             </p>
           </div>
-          <OffersStop />
         </div>
 
         <div ref={stack} className="ps-stack">
           {OFFERS.map((o, i) => (
-            <article key={o.key} className={`ps-card ${THEMES[i % THEMES.length]}`} style={v({ '--i': i })} aria-labelledby={`ps-${o.key}`}>
+            <article
+              key={o.key}
+              className={`ps-card ${THEMES[i % THEMES.length]}`}
+              style={v({ '--i': i })}
+              aria-labelledby={`ps-${o.key}`}
+              // the travelling card grows into the first card and shrinks back out of the last one
+              {...(i === 0 ? { 'data-morph': 'in' } : i === OFFERS.length - 1 ? { 'data-morph': 'out' } : {})}
+            >
               <div className="ps-inner">
+                <span className="ps-ghost" aria-hidden>
+                  {String(i + 1).padStart(2, '0')}
+                </span>
                 <div className="ps-info">
                   <p className="ps-top">
                     <span className="ps-no">{String(i + 1).padStart(2, '0')}</span>
@@ -109,18 +153,36 @@ export default function Offers() {
                   <div className="ps-buy">
                     <p className="ps-price">
                       <small>Starting at</small>
-                      <span>{inr(o.price)}</span>
+                      <span>
+                        <sup>₹</sup>
+                        {o.price.toLocaleString('en-IN')}
+                      </span>
                     </p>
-                    <a href={ask(o.name, o.price)} target="_blank" rel="noopener noreferrer" className="ps-cta">
-                      <span>Get started on WhatsApp</span>
-                      <ArrowUpRight aria-hidden />
-                    </a>
+                    <div className="ps-actions">
+                      <a href={ask(o.name, o.price)} target="_blank" rel="noopener noreferrer" className="ps-cta">
+                        <span>Get started on WhatsApp</span>
+                        <ArrowUpRight aria-hidden />
+                      </a>
+                      <a href={`tel:${SITE.phones[0].tel}`} className="ps-call" aria-label={`Call ${SITE.phones[0].display}`}>
+                        <Phone aria-hidden />
+                      </a>
+                    </div>
+                    <p className="ps-trust">
+                      <span>
+                        <ShieldCheck aria-hidden /> Free consultation
+                      </span>
+                      <span>
+                        <Clock aria-hidden /> Reply within 24 hours
+                      </span>
+                    </p>
                   </div>
                 </div>
                 <OfferDemo k={o.key} />
               </div>
             </article>
           ))}
+          {/* desktop: sticky room where the last card closes back into the travelling card */}
+          <div className="ps-hold" aria-hidden />
         </div>
       </div>
     </section>

@@ -8,10 +8,7 @@ export const SITE = {
   description:
     'Bizneeti Services is a results-driven digital marketing agency in Patna, Bihar. SEO, Google & Meta ads, social media marketing, content and websites that turn clicks into customers.',
   email: 'hello@bizneetiservices.com',
-  phones: [
-    { display: '+91 76338 08697', tel: '+917633808697' },
-    { display: '+91 78706 46277', tel: '+917870646277' },
-  ],
+  phones: [{ display: '+91 90318 45801', tel: '+919031845801' }],
   whatsapp: 'https://wa.me/919031845801',
   address: {
     street: '5th Floor, Basant Enclave, Boring Canal Rd, near Maruti Suzuki Alankar, Rajapur, Buddha Colony',
@@ -31,7 +28,7 @@ export const SITE = {
 } as const;
 
 export const NAV = [
-  { label: 'Services', href: '#services' },
+  { label: 'Packages', href: '#packages' },
   { label: 'Process', href: '#process' },
   { label: 'Results', href: '#results' },
   { label: 'Why Us', href: '#why-us' },

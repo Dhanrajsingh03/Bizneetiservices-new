@@ -4,7 +4,6 @@ import Marquee from '@/components/Marquee';
 import Offers from '@/components/Offers';
 import Cursor from '@/components/Cursor';
 import Travel from '@/components/Travel';
-import Services from '@/components/Services';
 import Process from '@/components/Process';
 import Stats from '@/components/Stats';
 import About from '@/components/About';
@@ -29,7 +28,6 @@ export default function App() {
         <Hero />
         <Marquee />
         <Offers />
-        <Services />
         <Process />
         <Stats />
         <About />

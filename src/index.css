@@ -762,16 +762,6 @@ html:not(.js) .work-slot[data-featured] .work-card {
 .pass-note { font-size: calc(var(--card-w) * 0.04); text-align: center; opacity: 0.75; }
 
 /* Face content blocks */
-.p-chips { display: flex; flex-wrap: wrap; gap: calc(var(--card-w) * 0.025); }
-.p-chips a {
-  padding: calc(var(--card-w) * 0.025) calc(var(--card-w) * 0.045);
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.2);
-  font-size: calc(var(--card-w) * 0.044);
-  font-weight: 700;
-  transition: background-color 0.2s, color 0.2s;
-}
-.p-chips a:hover { background: #171714; color: #fff; }
 .p-step { display: flex; align-items: flex-end; gap: calc(var(--card-w) * 0.04); }
 .p-step-no { font-size: calc(var(--card-w) * 0.26); font-weight: 800; line-height: 0.85; letter-spacing: -0.06em; color: #f95d15; }
 .p-step-txt { font-size: calc(var(--card-w) * 0.042); color: #6e5a4e; line-height: 1.3; }
@@ -898,11 +888,21 @@ html:not(.js) .work-slot[data-featured] .work-card {
   border-radius: 50%;
   background: radial-gradient(closest-side, rgba(49, 36, 15, 0.38), rgba(49, 36, 15, 0));
   transform: translate3d(0, calc(var(--air, 0) * 50px), 0) scale(calc(1 - var(--air, 0) * 0.3));
-  opacity: calc(1 - var(--air, 0) * 0.55);
+  opacity: calc((1 - var(--air, 0) * 0.55) * (1 - var(--morph, 0)));
 }
 /* while the travel card is out, its parking spots and the hero source are hidden */
 .travel-on [data-travel] > *,
 .travel-on .work-slot[data-featured] .work-card { visibility: hidden; }
+/* solid package-card colour covering the face while the card grows into / shrinks out of the packages stack */
+.tskin {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  opacity: var(--morph, 0);
+  border-radius: calc(var(--card-w) * 0.065);
+  box-shadow: 0 40px 80px -40px rgba(13, 13, 13, 0.45);
+}
 .travel-anchor { width: var(--card-w); height: var(--card-h); }
 .travel-anchor > * { transform: rotate(var(--r, 0deg)); }
 
@@ -1157,22 +1157,64 @@ html:not(.js) .work-slot[data-featured] .work-card {
   .ps-stack { gap: 12vh; padding-bottom: 4vh; }
   .ps-card { position: sticky; top: calc(5.75rem + var(--i) * 1.4rem); }
 }
+.ps-hold { display: none; }
+@media (min-width: 1024px) { .ps-hold { display: block; height: 38vh; } }
 .ps-inner {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
   display: grid;
   gap: 2rem;
   padding: 1.75rem;
   border-radius: inherit;
-  box-shadow: 0 -10px 40px -20px rgba(13, 13, 13, 0.25);
+  box-shadow: 0 -10px 40px -20px rgba(13, 13, 13, 0.25), 0 30px 60px -40px rgba(13, 13, 13, 0.35);
 }
 @media (min-width: 1024px) {
-  .ps-inner { grid-template-columns: 1fr 1.05fr; align-items: center; padding: 2.75rem; min-height: min(31rem, calc(100vh - 9rem)); }
+  .ps-inner { grid-template-columns: 1fr 1.05fr; align-items: center; padding: 2.5rem 2.75rem; min-height: min(31rem, calc(100vh - 9rem)); }
 }
+/* big outlined number in the corner — depth without weight */
+.ps-ghost {
+  position: absolute;
+  z-index: -1;
+  left: -0.5rem;
+  bottom: -2.6rem;
+  font-size: clamp(9rem, 16vw, 14rem);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.06em;
+  color: transparent;
+  -webkit-text-stroke: 1.5px currentColor;
+  opacity: calc(0.07 * var(--reveal, 1));
+  pointer-events: none;
+  user-select: none;
+}
+/* content reveal while the travelling card opens into / closes out of a package card (--reveal set by Travel.tsx) */
+.ps-inner > :not(.ps-ghost) {
+  opacity: var(--reveal, 1);
+  transform: translate3d(0, calc((1 - var(--reveal, 1)) * 16px), 0) scale(calc(0.985 + var(--reveal, 1) * 0.015));
+}
+/* pointer spotlight (mouse only, set by Offers.tsx) */
+.ps-inner::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 50%), rgba(249, 93, 21, 0.16), rgba(249, 93, 21, 0) 70%);
+  opacity: 0;
+  transition: opacity 0.4s;
+  pointer-events: none;
+}
+.ps-card.is-orange .ps-inner::before { background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 50%), rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0) 70%); }
+.ps-inner:hover::before { opacity: 1; }
+.ps-inner:hover .dm { transform: translate3d(calc(var(--dx, 0) * 8px), calc(var(--dy, 0) * 8px), 0); }
+.dm { transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1); }
 
-/* Themes */
-.ps-card.is-ink .ps-inner { background: #0d0d0d; color: #fff; }
-.ps-card.is-orange .ps-inner { background: #f95d15; color: #fff; }
-.ps-card.is-white .ps-inner { background: #fff; color: #0d0d0d; border: 1px solid rgba(13, 13, 13, 0.1); }
-.ps-card.is-peach .ps-inner { background: #ffe8d6; color: #0d0d0d; }
+
+/* Themes (background-color stays solid: the travel card reads it for its morph skin) */
+.ps-card.is-ink .ps-inner { background: radial-gradient(70% 90% at 100% 0%, rgba(249, 93, 21, 0.2), rgba(249, 93, 21, 0) 60%) #0d0d0d; color: #fff; }
+.ps-card.is-orange .ps-inner { background: radial-gradient(70% 90% at 0% 100%, rgba(255, 255, 255, 0.18), rgba(255, 255, 255, 0) 60%) #f95d15; color: #fff; }
+.ps-card.is-white .ps-inner { background: radial-gradient(60% 80% at 100% 0%, rgba(249, 93, 21, 0.08), rgba(249, 93, 21, 0) 60%) #fff; color: #0d0d0d; border: 1px solid rgba(13, 13, 13, 0.1); }
+.ps-card.is-peach .ps-inner { background: radial-gradient(70% 90% at 100% 100%, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0) 60%) #ffe8d6; color: #0d0d0d; }
 
 /* Info */
 .ps-info { display: flex; flex-direction: column; }
@@ -1184,30 +1226,89 @@ html:not(.js) .work-slot[data-featured] .work-card {
 .ps-no {
   display: grid;
   place-items: center;
-  width: 2.4rem;
-  height: 2.4rem;
+  width: 2.25rem;
+  height: 2.25rem;
   border-radius: 50%;
   border: 1px solid currentColor;
-  font-size: 0.75rem;
+  font-size: 0.72rem;
   font-weight: 800;
-  opacity: 0.6;
+  opacity: 0.55;
 }
 .ps-tag { display: inline-flex; align-items: center; gap: 0.4rem; font-size: 0.72rem; font-weight: 800; letter-spacing: 0.16em; text-transform: uppercase; color: #f95d15; }
 .ps-tag svg { width: 0.95rem; height: 0.95rem; }
 .ps-card.is-orange .ps-tag { color: #fff; }
 .ps-new { padding: 0.2rem 0.6rem; border-radius: 999px; background: #f95d15; color: #fff; font-size: 0.62rem; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; animation: ps-bob 2s ease-in-out infinite; }
 @keyframes ps-bob { 50% { transform: translate3d(0, -2px, 0); } }
-.ps-name { margin-top: 1rem; font-size: clamp(1.9rem, 3.4vw, 2.8rem); font-weight: 800; line-height: 1.05; letter-spacing: -0.04em; animation-delay: 0.1s !important; }
-.ps-desc { margin-top: 0.8rem; max-width: 30rem; font-size: 0.98rem; line-height: 1.6; opacity: 0.72; animation-delay: 0.16s !important; }
-.ps-points { margin-top: 1.25rem; display: grid; gap: 0.55rem; }
-.ps-points li { animation-delay: calc(0.22s + var(--j) * 70ms); display: flex; align-items: center; gap: 0.6rem; font-size: 0.93rem; font-weight: 600; }
-.ps-points svg { flex-shrink: 0; width: 1.25rem; height: 1.25rem; padding: 0.22rem; border-radius: 50%; background: #f95d15; color: #fff; }
+.ps-name { margin-top: 0.9rem; font-size: clamp(1.8rem, 3.1vw, 2.6rem); font-weight: 800; line-height: 1.05; letter-spacing: -0.04em; animation-delay: 0.1s !important; }
+.ps-desc { margin-top: 0.7rem; max-width: 30rem; font-size: 0.96rem; line-height: 1.6; opacity: 0.72; animation-delay: 0.16s !important; }
+.ps-points { margin-top: 1.1rem; display: grid; max-width: 30rem; }
+.ps-points li {
+  animation-delay: calc(0.22s + var(--j) * 70ms);
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 0.5rem 0;
+  border-bottom: 1px solid color-mix(in srgb, currentColor 12%, transparent);
+  font-size: 0.93rem;
+  font-weight: 600;
+}
+.ps-points li:last-child { border-bottom: 0; }
+.ps-points svg { flex-shrink: 0; width: 1.3rem; height: 1.3rem; padding: 0.24rem; border-radius: 50%; background: #f95d15; color: #fff; stroke-width: 3; }
 .ps-card.is-orange .ps-points svg { background: #fff; color: #f95d15; }
-.ps-buy { margin-top: 1.9rem; display: flex; flex-wrap: wrap; align-items: flex-end; gap: 1.25rem 1.75rem; animation-delay: 0.4s !important; }
+
+/* Buy panel: price + actions + reassurance */
+.ps-buy {
+  margin-top: 1.4rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem 1.25rem;
+  padding: 1rem 1rem 0.9rem 1.25rem;
+  border-radius: 1.4rem;
+  background: color-mix(in srgb, currentColor 6%, transparent);
+  border: 1px solid color-mix(in srgb, currentColor 10%, transparent);
+  animation-delay: 0.4s !important;
+}
+.ps-card.is-white .ps-buy { background: #fff7f0; border-color: rgba(249, 93, 21, 0.18); }
+.ps-card.is-peach .ps-buy { background: rgba(255, 255, 255, 0.6); border-color: rgba(255, 255, 255, 0.9); }
+.ps-card.is-orange .ps-buy { background: rgba(255, 255, 255, 0.14); border-color: rgba(255, 255, 255, 0.22); }
 .ps-price { display: flex; flex-direction: column; }
-.ps-price small { font-size: 0.7rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; opacity: 0.6; }
-.ps-price span { display: inline-block; margin-top: 0.3rem; font-size: clamp(2.5rem, 4.4vw, 3.4rem); font-weight: 800; letter-spacing: -0.05em; line-height: 1; animation: ps-price 0.7s cubic-bezier(0.34, 1.56, 0.64, 1) 0.45s both; }
+.ps-price small { font-size: 0.66rem; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; opacity: 0.6; }
+.ps-price span { display: inline-flex; align-items: flex-start; margin-top: 0.25rem; font-size: clamp(2.2rem, 3.8vw, 2.9rem); font-weight: 800; letter-spacing: -0.05em; line-height: 1; animation: ps-price 0.7s cubic-bezier(0.34, 1.56, 0.64, 1) 0.45s both; }
+.ps-price sup { position: static; margin: 0.36em 0.06em 0 0; font-size: 0.5em; line-height: 1; letter-spacing: 0; color: #f95d15; }
+.ps-card.is-orange .ps-price sup { color: #fff; opacity: 0.8; }
 @keyframes ps-price { from { opacity: 0; transform: translate3d(0, 60%, 0) scale(0.8); } }
+.ps-actions { display: flex; align-items: center; gap: 0.5rem; }
+.ps-trust {
+  flex-basis: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 1.1rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid color-mix(in srgb, currentColor 10%, transparent);
+  font-size: 0.76rem;
+  font-weight: 600;
+  opacity: 0.75;
+}
+.ps-trust span { display: inline-flex; align-items: center; gap: 0.35rem; }
+.ps-trust svg { width: 0.95rem; height: 0.95rem; color: #f95d15; }
+.ps-card.is-orange .ps-trust svg { color: #fff; }
+
+/* Call button */
+.ps-call {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 3.15rem;
+  height: 3.15rem;
+  border-radius: 50%;
+  border: 1px solid color-mix(in srgb, currentColor 22%, transparent);
+  transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.3s, color 0.3s, border-color 0.3s;
+}
+.ps-call svg { width: 1.1rem; height: 1.1rem; }
+.ps-call:hover { transform: translate3d(0, -3px, 0); background: #f95d15; border-color: #f95d15; color: #fff; }
+.ps-card.is-orange .ps-call:hover { background: #fff; border-color: #fff; color: #f95d15; }
 
 /* CTA (light sweep) */
 .ps-cta {
@@ -1217,7 +1318,7 @@ html:not(.js) .work-slot[data-featured] .work-card {
   display: inline-flex;
   align-items: center;
   gap: 0.6rem;
-  padding: 1rem 1.5rem;
+  padding: 0.95rem 1.4rem;
   border-radius: 999px;
   background: #f95d15;
   color: #fff;
@@ -1628,20 +1729,3 @@ html:not(.js) .work-slot[data-featured] .work-card {
 .is-loading .hero,
 .is-loading .hero * { animation-play-state: paused !important; }
 
-/* Growth Pass stop 1 — package quick pick */
-.p-plans { display: grid; gap: calc(var(--card-w) * 0.022); }
-.p-plans a {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.5rem;
-  padding: calc(var(--card-w) * 0.03) calc(var(--card-w) * 0.045);
-  border-radius: calc(var(--card-w) * 0.04);
-  background: rgba(255, 255, 255, 0.08);
-  font-size: calc(var(--card-w) * 0.046);
-  font-weight: 700;
-  transition: background-color 0.2s, color 0.2s;
-}
-.p-plans b { color: #f95d15; font-weight: 800; transition: color 0.2s; }
-.p-plans a:hover { background: #f95d15; color: #fff; }
-.p-plans a:hover b { color: #fff; }

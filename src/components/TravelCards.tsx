@@ -1,6 +1,6 @@
 import type { CSSProperties, ReactNode } from 'react';
 import { ArrowUpRight, Phone, MessageCircle } from 'lucide-react';
-import { SITE, PROCESS, STATS, OFFERS, WA_AUDIT, inr, waLink } from '@/data/site';
+import { SITE, PROCESS, STATS, WA_AUDIT } from '@/data/site';
 import { useBus } from '@/lib/bus';
 
 /* ------------------------------------------------------------------
@@ -10,17 +10,8 @@ import { useBus } from '@/lib/bus';
    (static fallback / no-JS) and inside the flying 3D card (Travel.tsx).
 ------------------------------------------------------------------- */
 
-export const STOP_COUNT = 6;
+export const STOP_COUNT = 4;
 const pad = (n: number) => String(n).padStart(2, '0');
-
-const SERVICE_CHIPS = [
-  ['SEO', 'SEO & Local SEO'],
-  ['Google Ads', 'Google & Meta Ads'],
-  ['Meta Ads', 'Google & Meta Ads'],
-  ['Social Media', 'Social Media Marketing'],
-  ['Website', 'Website Design & Development'],
-  ['Branding', 'Branding & Packaging'],
-] as const;
 
 function Pass({
   stop,
@@ -68,7 +59,7 @@ function ProcessFace() {
   const step = useBus<number>('bz:step', 0);
   const p = PROCESS[step] ?? PROCESS[0];
   return (
-    <Pass stop={3} theme="white" kicker="Your roadmap · live" title="Where we are right now" foot={<AuditBtn label="Start with step 01" />}>
+    <Pass stop={1} theme="white" kicker="Your roadmap · live" title="Where we are right now" foot={<AuditBtn label="Start with step 01" />}>
       <div className="p-step">
         <span key={step} className="p-step-no swap-in">{pad(step + 1)}</span>
         <span className="p-step-txt">
@@ -90,44 +81,14 @@ function ProcessFace() {
   );
 }
 
-/** The face for stop 1…6. */
+/** The face for stop 1…4. */
 export function StopFace({ stop }: { stop: number }) {
   switch (stop) {
     case 1:
-      return (
-        <Pass stop={1} theme="ink" kicker="Quick pick" title="Which plan fits you?" foot={<p className="pass-note">Tap one to chat on WhatsApp</p>}>
-          <div className="p-plans">
-            {OFFERS.map((o) => (
-              <a
-                key={o.key}
-                href={waLink(`Hi Bizneeti! I’m interested in ${o.name} (starting at ${inr(o.price)}).`)}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                <span>{o.short}</span>
-                <b>{inr(o.price)}</b>
-              </a>
-            ))}
-          </div>
-        </Pass>
-      );
+      return <ProcessFace />;
     case 2:
       return (
-        <Pass stop={2} theme="orange" kicker="Pick a service" title="What does your brand need?" foot={<p className="pass-note">Tap one — we&rsquo;ll pre-fill your request</p>}>
-          <div className="p-chips">
-            {SERVICE_CHIPS.map(([label, service]) => (
-              <a key={label} href={waLink(`Hi Bizneeti! I'd like a quote for ${service}.`)} target="_blank" rel="noopener noreferrer">
-                {label}
-              </a>
-            ))}
-          </div>
-        </Pass>
-      );
-    case 3:
-      return <ProcessFace />;
-    case 4:
-      return (
-        <Pass stop={4} theme="cream" kicker="Proof" title="Real numbers, real brands." foot={<AuditBtn label="Be our next success story" />}>
+        <Pass stop={2} theme="cream" kicker="Proof" title="Real numbers, real brands." foot={<AuditBtn label="Be our next success story" />}>
           <div className="p-stats">
             {STATS.slice(0, 3).map((s) => (
               <span key={s.label}>
@@ -141,9 +102,9 @@ export function StopFace({ stop }: { stop: number }) {
           </div>
         </Pass>
       );
-    case 5:
+    case 3:
       return (
-        <Pass stop={5} theme="peach" kicker="Talk to a human" title="Our Patna team is one tap away." foot={<p className="pass-note">We reply within 24 hours</p>}>
+        <Pass stop={3} theme="peach" kicker="Talk to a human" title="Our Patna team is one tap away." foot={<p className="pass-note">We reply within 24 hours</p>}>
           <div className="p-actions">
             <a href={`tel:${SITE.phones[0].tel}`}>
               <Phone aria-hidden /> Call {SITE.phones[0].display}
@@ -156,13 +117,13 @@ export function StopFace({ stop }: { stop: number }) {
       );
     default:
       return (
-        <Pass stop={6} theme="rust" kicker="Still curious?" title="Ask us anything — no sales pitch." foot={<AuditBtn label="Book a free audit" />}>
+        <Pass stop={4} theme="rust" kicker="Still curious?" title="Ask us anything — no sales pitch." foot={<AuditBtn label="Book a free audit" />}>
           <div className="p-actions">
             <a href={SITE.whatsapp} target="_blank" rel="noopener noreferrer">
               <MessageCircle aria-hidden /> Ask on WhatsApp
             </a>
-            <a href={`tel:${SITE.phones[1].tel}`}>
-              <Phone aria-hidden /> {SITE.phones[1].display}
+            <a href={`tel:${SITE.phones[0].tel}`}>
+              <Phone aria-hidden /> {SITE.phones[0].display}
             </a>
           </div>
         </Pass>
@@ -184,9 +145,7 @@ function Anchor({ stop, rot = 0, size = 270, className = '' }: { stop: number; r
   );
 }
 
-export const OffersStop = () => <Anchor stop={1} rot={-4} size={215} />;
-export const ServicesStop = () => <Anchor stop={2} rot={5} size={270} />;
-export const ProcessStop = () => <Anchor stop={3} rot={-4} size={260} className="mt-10" />;
-export const StatsStop = () => <Anchor stop={4} rot={6} size={270} />;
-export const AboutStop = () => <Anchor stop={5} rot={-4} size={300} />;
-export const FaqStop = () => <Anchor stop={6} rot={4} size={250} className="mt-10" />;
+export const ProcessStop = () => <Anchor stop={1} rot={-4} size={260} className="mt-10" />;
+export const StatsStop = () => <Anchor stop={2} rot={6} size={270} />;
+export const AboutStop = () => <Anchor stop={3} rot={-4} size={300} />;
+export const FaqStop = () => <Anchor stop={4} rot={4} size={250} className="mt-10" />;

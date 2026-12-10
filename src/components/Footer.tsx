@@ -1,6 +1,6 @@
 import type { LucideIcon } from 'lucide-react';
 import { Instagram, Linkedin, Facebook, Youtube, ArrowUp, MapPin, Phone, Mail } from 'lucide-react';
-import { NAV, SERVICES, SITE, WA_AUDIT } from '@/data/site';
+import { NAV, SERVICES, SITE, WA_AUDIT, waLink } from '@/data/site';
 import Logo from './Logo';
 
 const SOCIAL_ICONS: Record<string, LucideIcon> = { Instagram, LinkedIn: Linkedin, Facebook, YouTube: Youtube };
@@ -77,7 +77,12 @@ export default function Footer() {
             <ul className="mt-5 space-y-3">
               {SERVICES.map((s) => (
                 <li key={s.key}>
-                  <a href="#services" className="text-sm text-white/70 transition-colors hover:text-white">
+                  <a
+                    href={waLink(`Hi Bizneeti! I’d like a quote for ${s.title}.`)}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-sm text-white/70 transition-colors hover:text-white"
+                  >
                     {s.title}
                   </a>
                 </li>

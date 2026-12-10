@@ -21,7 +21,7 @@ const wrap180 = (deg: number) => ((((deg + 180) % 360) + 360) % 360) - 180;
 
 export default function Hero() {
   const wheel = useRef<HTMLDivElement>(null);
-  const s = useRef({ cur: 0, target: 0, scrollRot: 0, manual: 0, featured: 0, ready: false, raf: 0, last: 0 });
+  const s = useRef({ cur: 0, target: 0, scrollRot: 0, manual: 0, featured: 0, ready: false, raf: 0, last: 0, held: false });
 
   // ---- core: lerp current rotation towards target, write ONE css var ----
   const apply = () => {
@@ -60,6 +60,17 @@ export default function Hero() {
 
   // ---- scroll: rotate in steps (hold → turn → hold), fade the copy ----
   const section = useScrollProgress<HTMLElement>((p) => {
+    // once the travelling card has taken over, the wheel settles on the card it left from and holds still
+    const st = s.current;
+    if (document.documentElement.classList.contains('travel-on')) {
+      if (!st.held && st.ready) {
+        st.held = true;
+        st.manual = Math.round(st.cur / STEP) * STEP - st.scrollRot;
+        retarget();
+      }
+      return;
+    }
+    st.held = false;
     const x = p * SCROLL_STEPS;
     const frac = x - Math.floor(x);
     const t = Math.min(1, Math.max(0, (frac - 0.3) / 0.4));
@@ -92,6 +103,7 @@ export default function Hero() {
 
     const auto = window.setInterval(() => {
       if (reduce || !st.ready || !inView || document.hidden) return;
+      if (document.documentElement.classList.contains('travel-on')) return;
       if (performance.now() - st.last < 5000) return; // user interacted recently
       if (wheel.current?.matches(':hover')) return;
       st.manual += STEP;
