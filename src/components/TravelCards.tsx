@@ -59,7 +59,7 @@ function ProcessFace() {
   const step = useBus<number>('bz:step', 0);
   const p = PROCESS[step] ?? PROCESS[0];
   return (
-    <Pass stop={1} theme="white" kicker="Your roadmap · live" title="Where we are right now" foot={<AuditBtn label="Start with step 01" />}>
+    <Pass stop={1} theme="glass" kicker="Your roadmap · live" title="Where we are right now" foot={<AuditBtn label="Start with step 01" />}>
       <div className="p-step">
         <span key={step} className="p-step-no swap-in">{pad(step + 1)}</span>
         <span className="p-step-txt">
@@ -145,7 +145,7 @@ function Anchor({ stop, rot = 0, size = 270, className = '' }: { stop: number; r
   );
 }
 
-export const ProcessStop = () => <Anchor stop={1} rot={-4} size={260} className="mt-10" />;
+export const ProcessStop = () => <Anchor stop={1} rot={-4} size={210} />;
 export const StatsStop = () => <Anchor stop={2} rot={6} size={270} />;
 export const AboutStop = () => <Anchor stop={3} rot={-4} size={300} />;
 export const FaqStop = () => <Anchor stop={4} rot={4} size={250} className="mt-10" />;

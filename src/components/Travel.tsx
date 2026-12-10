@@ -63,6 +63,7 @@ export default function Travel() {
     const rots = [0, ...els.map((e) => Number(e.dataset.rot || 0))];
     const morphColor = els.map((e) => (e.dataset.morph ? getComputedStyle(e.querySelector('.ps-inner') || e).backgroundColor : ''));
     const N = kinds.length;
+    const noPark = Array.from(document.querySelectorAll<HTMLElement>('[data-no-park]'));
 
     // A leg i→i+1 "morphs" (no flip, skin on) if either end is a package card
     const isMorphLeg = (i: number) => i + 1 < N && (kinds[i] !== 'card' || kinds[i + 1] !== 'card');
@@ -79,6 +80,13 @@ export default function Travel() {
     const outS = kinds.indexOf('out'); // stop index of the last package card
     const inEl = inS > 0 ? els[inS - 1] : null;
     const outEl = outS > 0 ? els[outS - 1] : null;
+    // if the stop after the packages sits inside a pinned (sticky) stage, the card flies straight to where it
+    // will rest once that stage is stuck, so it moves in one direction only (no dip-and-rise)
+    const stickyOf = (n: HTMLElement) => {
+      for (let p = n.parentElement; p; p = p.parentElement) if (getComputedStyle(p).position === 'sticky') return p;
+      return null;
+    };
+    const nextPin = outS > 0 && outS < N - 1 ? stickyOf(els[outS]) : null;
 
     let raf = 0;
     let on = false;
@@ -189,6 +197,8 @@ export default function Travel() {
       // then the tile flies on from that same spot once the stack scrolls away
       let tOut = 0;
       const outTop = outEl ? stickyTop(outEl) : 0;
+      // centre y of the next stop once it has docked (its pinned stage stuck), else the usual arrival line
+      const dockY = nextPin && outS < last ? Math.min(ARRIVE, stickyTop(nextPin) + (cy[outS + 1] - nextPin.getBoundingClientRect().top)) : ARRIVE;
       if (outEl && outS < last) {
         const P = rects[outS];
         const hold = outEl.parentElement?.querySelector<HTMLElement>('.ps-hold');
@@ -200,7 +210,7 @@ export default function Travel() {
           tOut = 0.42 * clamp01((c - 0.25) / 0.75); // short dwell first, so the card can be read
         } else if (released) {
           const L = outTop - P.top;
-          const toGo = Math.max(0, cy[outS + 1] - ARRIVE);
+          const toGo = Math.max(0, cy[outS + 1] - dockY);
           tOut = 0.42 + 0.58 * (toGo <= 0 ? 1 : clamp01(L / (L + toGo)));
         }
       }
@@ -219,6 +229,7 @@ export default function Travel() {
       let color = '';
       let frontFace = -2; // -2 = derive from kk
       let morphing = false;
+      let bend = false; // slide into the side rail early, so the next section's text scrolls past beside it
 
       if (inEl && sIn > 0 && sIn < 1) {
         // ---- GROW IN: fly + turn into the package colour, then the real card opens out of it ----
@@ -265,7 +276,9 @@ export default function Travel() {
         } else {
           e = smooth((sOut - B) / (1 - B));
           from = held;
-          to = stop(outS + 1, Math.min(ARRIVE, cy[outS + 1])); // lands exactly where it docks
+          // fly straight to the spot it will rest in; it lands exactly as the next stage pins
+          to = stop(outS + 1, nextPin ? dockY : Math.min(ARRIVE, cy[outS + 1]));
+          bend = true;
           skinO = 1 - smooth(clamp01(e / 0.5));
           hide(outEl);
           outEl.style.setProperty('--shut', '1');
@@ -315,8 +328,10 @@ export default function Travel() {
       const air = Math.sin(e * Math.PI) * (morphing ? 0.5 : 1);
       const lerp = (p: number, q: number) => p + (q - p) * e;
       const s = (lerp(from.w, to.w) / W) * (1 + air * 0.06);
-      const x = lerp(from.x, to.x) - W / 2;
-      const y = lerp(from.y, to.y) - H / 2 - air * 30;
+      const ex = bend ? 1 - Math.pow(1 - e, 3) : e;
+      const ey = e;
+      const x = from.x + (to.x - from.x) * ex - W / 2;
+      const y = from.y + (to.y - from.y) * ey - H / 2 - air * 30;
       const rot = lerp(from.rot, to.rot) + air * 6;
       el.style.transform = `translate3d(${x.toFixed(2)}px, ${y.toFixed(2)}px, 0) rotate(${rot.toFixed(2)}deg) scale(${s.toFixed(4)})`;
       el.style.opacity = cardO < 1 ? cardO.toFixed(3) : '';
@@ -340,6 +355,9 @@ export default function Travel() {
 
       const docked = !morphing && cardO > 0.99 && (parked || e < 0.02 || (e > 0.98 && flip === 0));
       el.toggleAttribute('data-parked', parked);
+      // sections that fill the corner (e.g. the pinned "How we work" stage) ask the parked card to step aside
+      const nearPark = parked || from === park || to === park;
+      el.toggleAttribute('data-hide-park', nearPark && noPark.some((n) => { const r = n.getBoundingClientRect(); return r.top < vh * 0.6 && r.bottom > vh * 0.6; }));
       el.toggleAttribute('data-docked', docked);
       // Only the face turned towards the user is focusable / clickable
       const f = (flips[kk] + (flip >= 0.5 ? 1 : 0)) % 2;
