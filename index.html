@@ -3,7 +3,42 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <script>document.documentElement.classList.add('js')</script>
+    <script>(function(h){h.classList.add('js');if(!matchMedia('(prefers-reduced-motion: reduce)').matches)h.classList.add('is-loading')})(document.documentElement)</script>
+    <style>
+      /* Page loader "word roll" — 100% CSS keyframes on transform/opacity, so it runs on the GPU
+         compositor and stays smooth even while the JS bundle parses/hydrates.
+         0–0.8s logo fills + We build Websites → Apps → Software → Brands → Growth.
+         0.86s content floats up, cream then orange curtain lift. Done ≈1.5s. */
+      html{scrollbar-gutter:stable;background:#fff8f0}
+      @font-face{font-family:'BZ Loader';font-style:normal;font-display:optional;font-weight:200 800;src:url(/fonts/plus-jakarta-sans-latin.woff2) format('woff2')}
+      #loader{position:fixed;inset:0;z-index:9999;background:#f95d15;pointer-events:none;will-change:transform;animation:ld-lift .5s cubic-bezier(.76,0,.24,1) .99s forwards}
+      .is-loading body{overflow:hidden;animation:ld-unlock 0s 6s forwards}
+      .ld-panel{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:#fff8f0 radial-gradient(rgba(182,75,32,.14) 1px,transparent 1px) 0 0/22px 22px;will-change:transform;animation:ld-lift .5s cubic-bezier(.76,0,.24,1) .92s forwards}
+      .ld-inner{display:flex;flex-direction:column;align-items:center;gap:1.4rem;will-change:transform,opacity;animation:ld-in .45s cubic-bezier(.22,1,.36,1) both,ld-out .3s cubic-bezier(.55,0,.45,1) .86s forwards}
+      .ld-logo{position:relative;width:3.8rem}
+      .ld-logo img{display:block;width:100%;height:auto}
+      .ld-base{opacity:.14;filter:grayscale(1)}
+      .ld-mask{position:absolute;inset:0;overflow:hidden;transform:translate3d(0,100%,0);will-change:transform;animation:ld-up .75s cubic-bezier(.65,0,.35,1) .05s forwards}
+      .ld-mask img{transform:translate3d(0,-100%,0);will-change:transform;animation:ld-up .75s cubic-bezier(.65,0,.35,1) .05s forwards}
+      .ld-line{margin:0;padding:0;display:flex;align-items:baseline;gap:.28em;font:800 clamp(2rem,6.5vw,4.6rem)/1 'BZ Loader',system-ui,sans-serif;letter-spacing:-.045em;color:#171714;white-space:nowrap}
+      .ld-win{display:block;height:1.12em;overflow:hidden;padding-bottom:.1em;margin-bottom:-.1em}
+      .ld-list{display:flex;flex-direction:column;will-change:transform;animation:ld-roll .7s cubic-bezier(.65,0,.35,1) .1s forwards}
+      .ld-list span{display:block;height:1.12em;line-height:1.12em;color:#b9aca1}
+      .ld-list span:last-child{color:#f95d15}
+      .is-hold #loader,.is-hold .ld-panel,.is-hold .ld-inner{animation-play-state:paused}
+      @keyframes ld-in{from{opacity:0;transform:translate3d(0,14px,0)}}
+      @keyframes ld-out{to{opacity:0;transform:translate3d(0,-28px,0)}}
+      @keyframes ld-up{to{transform:translate3d(0,0,0)}}
+      @keyframes ld-lift{to{transform:translate3d(0,-100%,0)}}
+      @keyframes ld-roll{
+        0%{transform:translate3d(0,0,0)}
+        17%,23%{transform:translate3d(0,-20%,0)}
+        40%,46%{transform:translate3d(0,-40%,0)}
+        63%,69%{transform:translate3d(0,-60%,0)}
+        100%{transform:translate3d(0,-80%,0)}
+      }
+      @keyframes ld-unlock{to{overflow:visible}}
+    </style>
 
     <title>Digital Marketing Agency in Patna | SEO, Google &amp; Meta Ads | Bizneeti Services</title>
     <meta
@@ -54,8 +89,42 @@
     <!--schema-->
   </head>
   <body>
+    <div id="loader" aria-hidden="true">
+      <div class="ld-panel">
+        <div class="ld-inner">
+          <span class="ld-logo"><img class="ld-base" src="/logo-mark.png" alt="" width="96" height="108" /><span class="ld-mask"><img src="/logo-mark.png" alt="" width="96" height="108" /></span></span>
+          <p class="ld-line"><span>We build</span><span class="ld-win"><span class="ld-list"><span>Websites</span><span>Apps</span><span>Software</span><span>Brands</span><span>Growth.</span></span></span></p>
+        </div>
+      </div>
+    </div>
+    <script>
+      (function () {
+        var h = document.documentElement, L = document.getElementById('loader');
+        if (!L) return;
+        if (!h.classList.contains('is-loading')) return L.remove();
+        // All motion is CSS (GPU). JS only listens to the CSS timeline:
+        //  • content starts leaving → if the page isn't painted yet (dev server only), hold on "Growth."
+        //  • curtain starts lifting → start the hero intro underneath it, in exact sync
+        var panel = L.querySelector('.ld-panel'), inner = L.querySelector('.ld-inner'), t0 = performance.now(), released = false;
+        function painted() { var r = document.getElementById('root'); return !!(r && r.firstElementChild); }
+        function hold() {
+          if (painted() || performance.now() - t0 > 4000) return h.classList.remove('is-hold');
+          h.classList.add('is-hold');
+          requestAnimationFrame(hold);
+        }
+        function release() {
+          if (released) return; released = true;
+          h.classList.remove('is-hold', 'is-loading');
+          dispatchEvent(new Event('bz:loaded'));
+        }
+        inner.addEventListener('animationstart', function (e) { if (e.animationName === 'ld-out') hold(); });
+        panel.addEventListener('animationstart', function (e) { if (e.animationName === 'ld-lift') release(); });
+        L.addEventListener('animationend', function (e) { if (e.target === L) L.remove(); });
+        setTimeout(function () { release(); if (L.isConnected) L.remove(); }, 5000); // safety net
+      })();
+    </script>
     <div id="root"><!--app-html--></div>
-    <noscript><style>[data-reveal]{opacity:1!important;transform:none!important}</style></noscript>
+    <noscript><style>[data-reveal]{opacity:1!important;transform:none!important}#loader{display:none!important}</style></noscript>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

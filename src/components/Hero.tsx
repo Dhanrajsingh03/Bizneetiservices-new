@@ -1,6 +1,6 @@
 import { useEffect, useRef, type CSSProperties } from 'react';
 import { ArrowLeft, ArrowRight, ArrowUpRight } from 'lucide-react';
-import { HERO_WORK } from '@/data/site';
+import { HERO_WORK, WA_AUDIT, waLink } from '@/data/site';
 import { emit, useBus } from '@/lib/bus';
 import { WorkCardBody } from './WorkCard';
 import HeroFloats from './HeroFloats';
@@ -76,7 +76,12 @@ export default function Hero() {
       wheel.current?.setAttribute('data-ready', '');
       retarget();
     };
-    const intro = window.setTimeout(start, reduce ? 0 : 2000);
+    // wait for the page loader (index.html) to lift before the intro starts
+    let intro = 0;
+    const begin = () => (intro = window.setTimeout(start, reduce ? 0 : 2000));
+    const loading = document.documentElement.classList.contains('is-loading');
+    if (loading) window.addEventListener('bz:loaded', begin, { once: true });
+    else begin();
 
     let inView = true;
     const io = new IntersectionObserver(([e]) => {
@@ -95,6 +100,7 @@ export default function Hero() {
 
     return () => {
       clearTimeout(intro);
+      window.removeEventListener('bz:loaded', begin);
       clearInterval(auto);
       io.disconnect();
       cancelAnimationFrame(st.raf);
@@ -192,7 +198,12 @@ export default function Hero() {
                       type="button"
                       className="work-card wcard"
                       aria-label={`${item.tag}: ${item.title}`}
-                      onClick={() => goToCard(i)}
+                      onClick={() => {
+                        // the card in front opens WhatsApp about that service; others rotate to the front first
+                        if (s.current.ready && s.current.featured === i)
+                          window.open(waLink(`Hi Bizneeti! I’m interested in ${item.tag} — ${item.title}`), '_blank', 'noopener,noreferrer');
+                        else goToCard(i);
+                      }}
                     >
                       <WorkCardBody index={itemForCard(i)} />
                     </button>
@@ -205,7 +216,7 @@ export default function Hero() {
 
         <div className="hero-bottom fade-up" style={v({ '--d': '900ms' })}>
           <HeroNow onPrev={() => nudge(-STEP)} onNext={() => nudge(STEP)} />
-          <a href="#contact" className="hero-cta">
+          <a href={WA_AUDIT} target="_blank" rel="noopener noreferrer" className="hero-cta">
             <span className="hero-cta-fill" aria-hidden />
             <span className="hero-cta-text">
               Get my free growth audit

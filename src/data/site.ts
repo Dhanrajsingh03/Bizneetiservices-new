@@ -12,7 +12,7 @@ export const SITE = {
     { display: '+91 76338 08697', tel: '+917633808697' },
     { display: '+91 78706 46277', tel: '+917870646277' },
   ],
-  whatsapp: 'https://wa.me/917633808697',
+  whatsapp: 'https://wa.me/919031845801',
   address: {
     street: '5th Floor, Basant Enclave, Boring Canal Rd, near Maruti Suzuki Alankar, Rajapur, Buddha Colony',
     city: 'Patna',
@@ -182,3 +182,62 @@ export const FAQS = [
     a: 'Fill in the form on this page, call us or message us on WhatsApp. We reply within 24 hours with a no-fluff breakdown of what is working, what is broken and where the quickest wins are.',
   },
 ] as const;
+
+/** WhatsApp chat link with a pre-filled message. */
+export const waLink = (msg: string) => `${SITE.whatsapp}?text=${encodeURIComponent(msg)}`;
+export const WA_AUDIT = waLink('Hi Bizneeti! I’d like a free growth audit for my business.');
+
+/** Starter packages (prices in INR, "starting at"). Also published as schema.org Offers. */
+export type OfferKey = 'bizai' | 'landing' | 'website' | 'ads';
+export const OFFERS: {
+  key: OfferKey;
+  kicker: string;
+  name: string;
+  short: string;
+  title: string;
+  desc: string;
+  price: number;
+  points: string[];
+}[] = [
+  {
+    key: 'bizai',
+    kicker: 'New · AI automation',
+    name: 'Biz AI',
+    short: 'Biz AI',
+    title: 'Automate your sales process with AI.',
+    desc: 'AI-powered WhatsApp API with an integrated CRM: every enquiry answered, tracked and followed up automatically.',
+    price: 1999,
+    points: ['AI replies on WhatsApp, 24/7', 'Built-in CRM for every lead', 'Automated follow-ups'],
+  },
+  {
+    key: 'landing',
+    kicker: 'Landing pages',
+    name: 'High-Converting Landing Pages',
+    short: 'Landing Pages',
+    title: 'Landing pages that turn visitors into customers.',
+    desc: 'Create high-converting landing pages that turn visitors into customers.',
+    price: 1999,
+    points: ['Mobile-first & fast', 'Built around one clear action', 'Leads straight to WhatsApp'],
+  },
+  {
+    key: 'website',
+    kicker: 'Websites',
+    name: 'Lead Generation Websites',
+    short: 'Lead Gen Websites',
+    title: 'A business website that brings you leads.',
+    desc: 'Build your business website and turn visitors into potential customers.',
+    price: 5999,
+    points: ['Complete business website', 'Enquiry forms on every page', 'SEO-ready from day one'],
+  },
+  {
+    key: 'ads',
+    kicker: 'Meta & Google Ads',
+    name: 'Meta & Google Ads Lead Generation',
+    short: 'Meta & Google Ads',
+    title: 'Qualified leads from Meta & Google Ads.',
+    desc: 'Start generating qualified leads with powerful Meta & Google Ads campaigns.',
+    price: 2999,
+    points: ['Facebook, Instagram & Google', 'Targeted at real buyers', 'Clear lead reporting'],
+  },
+];
+export const inr = (n: number) => `₹${n.toLocaleString('en-IN')}`;

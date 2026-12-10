@@ -1,6 +1,6 @@
 import type { CSSProperties } from 'react';
 import { CheckCircle2, Heart, MessageCircle, Send, Bookmark, BellRing, ArrowRight } from 'lucide-react';
-import { WHY, INDUSTRIES } from '@/data/site';
+import { WHY, INDUSTRIES, waLink } from '@/data/site';
 import { AboutStop } from './TravelCards';
 
 function PostMockup() {
@@ -80,7 +80,9 @@ export default function About() {
             ))}
           </ul>
           <a
-            href="#contact"
+            href={waLink('Hi Bizneeti! I’d like to work with you on my business.')}
+            target="_blank"
+            rel="noopener noreferrer"
             className="mt-9 inline-flex items-center gap-2 rounded-full bg-ink-950 px-7 py-4 text-base font-semibold text-white transition-colors hover:bg-primary-600"
           >
             Work With Us <ArrowRight className="h-5 w-5" aria-hidden />

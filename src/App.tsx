@@ -1,7 +1,7 @@
 import Header from '@/components/Header';
 import Hero from '@/components/Hero';
 import Marquee from '@/components/Marquee';
-import Manifesto from '@/components/Manifesto';
+import Offers from '@/components/Offers';
 import Cursor from '@/components/Cursor';
 import Travel from '@/components/Travel';
 import Services from '@/components/Services';
@@ -28,7 +28,7 @@ export default function App() {
       <main id="main">
         <Hero />
         <Marquee />
-        <Manifesto />
+        <Offers />
         <Services />
         <Process />
         <Stats />

@@ -1,4 +1,4 @@
-import { SITE, SERVICES, FAQS } from './site';
+import { SITE, SERVICES, FAQS, OFFERS } from './site';
 
 // JSON-LD structured data. Injected into <head> at build time by scripts/prerender.mjs
 // (never shipped in the JS bundle).
@@ -35,10 +35,18 @@ export function schemaJson(): string {
       hasOfferCatalog: {
         '@type': 'OfferCatalog',
         name: 'Digital marketing services',
-        itemListElement: SERVICES.map((s) => ({
-          '@type': 'Offer',
-          itemOffered: { '@type': 'Service', name: s.title, description: s.desc },
-        })),
+        itemListElement: [
+          // packages with "starting at" prices
+          ...OFFERS.map((o) => ({
+            '@type': 'Offer',
+            itemOffered: { '@type': 'Service', name: o.name, description: o.desc },
+            priceSpecification: { '@type': 'PriceSpecification', minPrice: o.price, priceCurrency: 'INR' },
+          })),
+          ...SERVICES.map((s) => ({
+            '@type': 'Offer',
+            itemOffered: { '@type': 'Service', name: s.title, description: s.desc },
+          })),
+        ],
       },
     },
     {

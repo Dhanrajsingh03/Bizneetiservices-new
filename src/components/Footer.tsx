@@ -1,6 +1,6 @@
 import type { LucideIcon } from 'lucide-react';
 import { Instagram, Linkedin, Facebook, Youtube, ArrowUp, MapPin, Phone, Mail } from 'lucide-react';
-import { NAV, SERVICES, SITE } from '@/data/site';
+import { NAV, SERVICES, SITE, WA_AUDIT } from '@/data/site';
 import Logo from './Logo';
 
 const SOCIAL_ICONS: Record<string, LucideIcon> = { Instagram, LinkedIn: Linkedin, Facebook, YouTube: Youtube };
@@ -17,7 +17,9 @@ export default function Footer() {
             Let&rsquo;s make your brand <span className="text-primary-500">impossible to scroll past.</span>
           </p>
           <a
-            href="#contact"
+            href={WA_AUDIT}
+            target="_blank"
+            rel="noopener noreferrer"
             className="inline-flex shrink-0 items-center gap-2 rounded-full bg-primary-500 px-7 py-4 font-semibold text-white transition-colors hover:bg-primary-600"
           >
             Start your free audit

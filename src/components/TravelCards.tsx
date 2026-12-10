@@ -1,7 +1,7 @@
 import type { CSSProperties, ReactNode } from 'react';
 import { ArrowUpRight, Phone, MessageCircle } from 'lucide-react';
-import { SITE, PROCESS, STATS } from '@/data/site';
-import { emit, useBus } from '@/lib/bus';
+import { SITE, PROCESS, STATS, OFFERS, WA_AUDIT, inr, waLink } from '@/data/site';
+import { useBus } from '@/lib/bus';
 
 /* ------------------------------------------------------------------
    "Growth Pass" — the travelling card's face for each section.
@@ -59,7 +59,7 @@ function Pass({
 }
 
 const AuditBtn = ({ label = 'Get my free audit' }: { label?: string }) => (
-  <a href="#contact" className="pass-btn">
+  <a href={WA_AUDIT} target="_blank" rel="noopener noreferrer" className="pass-btn">
     {label} <ArrowUpRight aria-hidden />
   </a>
 );
@@ -95,17 +95,18 @@ export function StopFace({ stop }: { stop: number }) {
   switch (stop) {
     case 1:
       return (
-        <Pass stop={1} theme="ink" kicker="Growth check" title="Is your funnel leaking customers?" foot={<AuditBtn />}>
-          <div className="p-funnel">
-            {[
-              ['Visitors', '100%'],
-              ['Enquiries', '58%'],
-              ['Customers', '30%'],
-            ].map(([label, w]) => (
-              <span key={label}>
-                {label}
-                <i style={{ width: w }} />
-              </span>
+        <Pass stop={1} theme="ink" kicker="Quick pick" title="Which plan fits you?" foot={<p className="pass-note">Tap one to chat on WhatsApp</p>}>
+          <div className="p-plans">
+            {OFFERS.map((o) => (
+              <a
+                key={o.key}
+                href={waLink(`Hi Bizneeti! I’m interested in ${o.name} (starting at ${inr(o.price)}).`)}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <span>{o.short}</span>
+                <b>{inr(o.price)}</b>
+              </a>
             ))}
           </div>
         </Pass>
@@ -115,7 +116,7 @@ export function StopFace({ stop }: { stop: number }) {
         <Pass stop={2} theme="orange" kicker="Pick a service" title="What does your brand need?" foot={<p className="pass-note">Tap one — we&rsquo;ll pre-fill your request</p>}>
           <div className="p-chips">
             {SERVICE_CHIPS.map(([label, service]) => (
-              <a key={label} href="#contact" onClick={() => emit('bz:service', service)}>
+              <a key={label} href={waLink(`Hi Bizneeti! I'd like a quote for ${service}.`)} target="_blank" rel="noopener noreferrer">
                 {label}
               </a>
             ))}
@@ -183,7 +184,7 @@ function Anchor({ stop, rot = 0, size = 270, className = '' }: { stop: number; r
   );
 }
 
-export const ManifestoStop = () => <Anchor stop={1} rot={-6} size={290} />;
+export const OffersStop = () => <Anchor stop={1} rot={-4} size={215} />;
 export const ServicesStop = () => <Anchor stop={2} rot={5} size={270} />;
 export const ProcessStop = () => <Anchor stop={3} rot={-4} size={260} className="mt-10" />;
 export const StatsStop = () => <Anchor stop={4} rot={6} size={270} />;

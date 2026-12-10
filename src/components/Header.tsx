@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { ArrowUpRight, Phone, MessageCircle, Mail } from 'lucide-react';
-import { NAV, SITE } from '@/data/site';
+import { NAV, SITE, WA_AUDIT } from '@/data/site';
 import Logo from './Logo';
 
 const SECTION_IDS = NAV.map((l) => l.href.slice(1));
@@ -143,7 +143,8 @@ export default function Header() {
           </a>
           <a
             ref={ctaRef}
-            href="#contact"
+            href={WA_AUDIT}
+            target="_blank" rel="noopener noreferrer"
             className="nav-cta hidden sm:inline-flex"
             onPointerMove={magnet}
             onPointerLeave={unmagnet}
@@ -192,7 +193,7 @@ export default function Header() {
           ))}
         </nav>
         <div className="nav-overlay-foot relative px-6 pb-8 sm:px-10" style={{ '--i': 7 } as CSSProperties}>
-          <a href="#contact" onClick={() => setOpen(false)} className="flex w-full items-center justify-center gap-2 rounded-full bg-primary-500 py-4 font-semibold text-white">
+          <a href={WA_AUDIT} target="_blank" rel="noopener noreferrer" onClick={() => setOpen(false)} className="flex w-full items-center justify-center gap-2 rounded-full bg-primary-500 py-4 font-semibold text-white">
             Get My Free Growth Audit <ArrowUpRight className="h-5 w-5" aria-hidden />
           </a>
           <div className="mt-5 grid grid-cols-3 gap-2 text-sm">

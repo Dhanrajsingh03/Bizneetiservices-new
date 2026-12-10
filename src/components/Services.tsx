@@ -1,9 +1,8 @@
 import type { CSSProperties } from 'react';
 import type { LucideIcon } from 'lucide-react';
 import { Search, Megaphone, Share2, PenLine, MonitorSmartphone, Palette, ArrowUpRight } from 'lucide-react';
-import { SERVICES, type ServiceKey } from '@/data/site';
+import { SERVICES, waLink, type ServiceKey } from '@/data/site';
 import { ServicesStop } from './TravelCards';
-import { emit } from '@/lib/bus';
 
 const ICONS: Record<ServiceKey, LucideIcon> = {
   seo: Search,
@@ -90,8 +89,9 @@ export default function Services() {
                   ))}
                 </ul>
                 <a
-                  href="#contact"
-                  onClick={() => emit('bz:service', s.title)}
+                  href={waLink(`Hi Bizneeti! I’d like a quote for ${s.title}.`)}
+                  target="_blank"
+                  rel="noopener noreferrer"
                   className={`relative mt-7 inline-flex items-center gap-1 text-sm font-semibold ${
                     dark ? 'text-primary-400 hover:text-primary-300' : 'text-primary-600 hover:text-primary-700'
                   }`}

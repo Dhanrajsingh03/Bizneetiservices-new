@@ -24,7 +24,20 @@ export function useRevealAll() {
       { threshold: 0.12, rootMargin: '0px 0px -8% 0px' }
     );
     els.forEach((el) => io.observe(el));
-    return () => io.disconnect();
+    // Also pick up [data-reveal] elements added later (hot reload, lazily rendered parts)
+    const mo = new MutationObserver((records) => {
+      for (const r of records)
+        r.addedNodes.forEach((n) => {
+          if (!(n instanceof HTMLElement)) return;
+          if (n.matches('[data-reveal]:not([data-shown])')) io.observe(n);
+          n.querySelectorAll<HTMLElement>('[data-reveal]:not([data-shown])').forEach((el) => io.observe(el));
+        });
+    });
+    mo.observe(document.body, { childList: true, subtree: true });
+    return () => {
+      io.disconnect();
+      mo.disconnect();
+    };
   }, []);
 }
 
