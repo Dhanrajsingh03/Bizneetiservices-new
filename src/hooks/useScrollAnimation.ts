@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 
 /**
  * One IntersectionObserver for the whole page: every element with
@@ -92,66 +92,4 @@ export function useScrollProgress<T extends HTMLElement>(onUpdate?: (p: number) 
   }, []);
 
   return ref;
-}
-
-/** True once the element has entered the viewport (fires once). */
-export function useInView<T extends HTMLElement>(threshold = 0.3) {
-  const ref = useRef<T | null>(null);
-  const [inView, setInView] = useState(false);
-
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    if (!('IntersectionObserver' in window)) {
-      setInView(true);
-      return;
-    }
-    const io = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) {
-          setInView(true);
-          io.disconnect();
-        }
-      },
-      { threshold }
-    );
-    io.observe(el);
-    return () => io.disconnect();
-  }, [threshold]);
-
-  return { ref, inView };
-}
-
-/**
- * Count-up number. Server/prerendered HTML contains the real final value
- * (good for SEO and no-JS). On the client it resets to 0 while off-screen,
- * then counts up when `start` becomes true.
- */
-export function useCountUp(target: number, start: boolean, duration = 1600) {
-  const [value, setValue] = useState(target);
-  const armed = useRef(false);
-
-  useEffect(() => {
-    if (start) return;
-    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (!reduce) {
-      armed.current = true;
-      setValue(0);
-    }
-  }, [start]);
-
-  useEffect(() => {
-    if (!start || !armed.current) return;
-    let raf = 0;
-    const t0 = performance.now();
-    const tick = (now: number) => {
-      const p = Math.min((now - t0) / duration, 1);
-      setValue(Math.round(target * (1 - Math.pow(1 - p, 3))));
-      if (p < 1) raf = requestAnimationFrame(tick);
-    };
-    raf = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(raf);
-  }, [start, target, duration]);
-
-  return value;
 }

@@ -27,20 +27,13 @@ export const SITE = {
   contactApi: 'https://api.bizneetiservices.com/api/v1/contact',
 } as const;
 
+// Primary navigation paths; About is rendered as a dedicated page.
 export const NAV = [
-  { label: 'Packages', href: '#packages' },
-  { label: 'Process', href: '#process' },
-  { label: 'Results', href: '#results' },
-  { label: 'Why Us', href: '#why-us' },
-  { label: 'FAQ', href: '#faq' },
-] as const;
-
-// Real figures from the client's existing site — do not inflate.
-export const STATS = [
-  { value: 20, suffix: '+', label: 'Happy clients' },
-  { value: 95, suffix: '%', label: 'Project success rate' },
-  { value: 4, suffix: '+', label: 'Years of expertise' },
-  { value: 24, suffix: 'h', label: 'Reply on every enquiry' },
+  { label: 'Home', href: '/' },
+  { label: 'About', href: '/about' },
+  { label: 'Services', href: '/services' },
+  { label: 'Portfolio', href: '/portfolio' },
+  { label: 'Contact', href: '/contact' },
 ] as const;
 
 export type ServiceKey = 'seo' | 'ads' | 'social' | 'content' | 'web' | 'brand';

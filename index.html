@@ -3,7 +3,19 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <script>(function(h){h.classList.add('js');if(!matchMedia('(prefers-reduced-motion: reduce)').matches)h.classList.add('is-loading')})(document.documentElement)</script>
+    <script>
+      (function (h) {
+        h.classList.add('js');
+        if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        try {
+          if (sessionStorage.getItem('bz-loader-seen')) return;
+          sessionStorage.setItem('bz-loader-seen', '1');
+          h.classList.add('is-loading');
+        } catch (error) {
+          console.warn('Loader intro skipped because session storage is unavailable.', error);
+        }
+      })(document.documentElement);
+    </script>
     <style>
       /* Page loader "word roll" — 100% CSS keyframes on transform/opacity, so it runs on the GPU
          compositor and stays smooth even while the JS bundle parses/hydrates.

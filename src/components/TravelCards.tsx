@@ -1,16 +1,16 @@
 import type { CSSProperties, ReactNode } from 'react';
 import { ArrowUpRight, Phone, MessageCircle } from 'lucide-react';
-import { SITE, PROCESS, STATS, WA_AUDIT } from '@/data/site';
+import { SITE, PROCESS, WA_AUDIT } from '@/data/site';
 import { useBus } from '@/lib/bus';
 
 /* ------------------------------------------------------------------
    "Growth Pass" — the travelling card's face for each section.
    Every face is useful in its section (CTA, service picker, live step
-   tracker, proof, contact). Rendered twice: inside each parking spot
+   tracker, contact). Rendered twice: inside each parking spot
    (static fallback / no-JS) and inside the flying 3D card (Travel.tsx).
 ------------------------------------------------------------------- */
 
-export const STOP_COUNT = 4;
+export const STOP_COUNT = 3;
 const pad = (n: number) => String(n).padStart(2, '0');
 
 function Pass({
@@ -81,30 +81,14 @@ function ProcessFace() {
   );
 }
 
-/** The face for stop 1…4. */
+/** The face for stops 1 to 3. */
 export function StopFace({ stop }: { stop: number }) {
   switch (stop) {
     case 1:
       return <ProcessFace />;
     case 2:
       return (
-        <Pass stop={2} theme="cream" kicker="Proof" title="Real numbers, real brands." foot={<AuditBtn label="Be our next success story" />}>
-          <div className="p-stats">
-            {STATS.slice(0, 3).map((s) => (
-              <span key={s.label}>
-                <b>
-                  {s.value}
-                  <em>{s.suffix}</em>
-                </b>
-                {s.label}
-              </span>
-            ))}
-          </div>
-        </Pass>
-      );
-    case 3:
-      return (
-        <Pass stop={3} theme="peach" kicker="Talk to a human" title="Our Patna team is one tap away." foot={<p className="pass-note">We reply within 24 hours</p>}>
+        <Pass stop={2} theme="peach" kicker="Talk to a human" title="Our Patna team is one tap away." foot={<p className="pass-note">We reply within 24 hours</p>}>
           <div className="p-actions">
             <a href={`tel:${SITE.phones[0].tel}`}>
               <Phone aria-hidden /> Call {SITE.phones[0].display}
@@ -117,7 +101,7 @@ export function StopFace({ stop }: { stop: number }) {
       );
     default:
       return (
-        <Pass stop={4} theme="rust" kicker="Still curious?" title="Ask us anything — no sales pitch." foot={<AuditBtn label="Book a free audit" />}>
+        <Pass stop={3} theme="rust" kicker="Still curious?" title="Ask us anything — no sales pitch." foot={<AuditBtn label="Book a free audit" />}>
           <div className="p-actions">
             <a href={SITE.whatsapp} target="_blank" rel="noopener noreferrer">
               <MessageCircle aria-hidden /> Ask on WhatsApp
@@ -146,6 +130,5 @@ function Anchor({ stop, rot = 0, size = 270, className = '' }: { stop: number; r
 }
 
 export const ProcessStop = () => <Anchor stop={1} rot={-4} size={210} />;
-export const StatsStop = () => <Anchor stop={2} rot={6} size={270} />;
-export const AboutStop = () => <Anchor stop={3} rot={-4} size={300} />;
-export const FaqStop = () => <Anchor stop={4} rot={4} size={250} className="mt-10" />;
+export const AboutStop = () => <Anchor stop={2} rot={-4} size={300} />;
+export const FaqStop = () => <Anchor stop={3} rot={4} size={250} className="mt-32" />;

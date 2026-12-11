@@ -6,10 +6,10 @@ import App from './App';
 
 export { schemaJson } from './data/schema';
 
-export function render(): string {
+export function render(pathname = '/'): string {
   return renderToString(
     <StrictMode>
-      <App />
+      <App pathname={pathname} />
     </StrictMode>
   );
 }

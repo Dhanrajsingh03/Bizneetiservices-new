@@ -5,15 +5,16 @@ import Offers from '@/components/Offers';
 import Cursor from '@/components/Cursor';
 import Travel from '@/components/Travel';
 import Process from '@/components/Process';
-import Stats from '@/components/Stats';
 import About from '@/components/About';
+import AboutPage from '@/pages/AboutPage';
 import Faq from '@/components/Faq';
-import Contact from '@/components/Contact';
 import Footer from '@/components/Footer';
 import { useRevealAll } from '@/hooks/useScrollAnimation';
 
-export default function App() {
+export default function App({ pathname = '/' }: { pathname?: string }) {
   useRevealAll();
+  const route = pathname.replace(/\/+$/, '') || '/';
+  const isAboutPage = route === '/about';
 
   return (
     <>
@@ -25,17 +26,21 @@ export default function App() {
       </a>
       <Header />
       <main id="main">
-        <Hero />
-        <Marquee />
-        <Offers />
-        <Process />
-        <Stats />
-        <About />
-        <Faq />
-        <Contact />
+        {isAboutPage ? (
+          <AboutPage />
+        ) : (
+          <>
+            <Hero />
+            <Marquee />
+            <Offers />
+            <Process />
+            <About />
+            <Faq />
+          </>
+        )}
       </main>
       <Footer />
-      <Travel />
+      {!isAboutPage && <Travel />}
       <Cursor />
     </>
   );

@@ -2,9 +2,9 @@ import { SITE, SERVICES, FAQS, OFFERS } from './site';
 
 // JSON-LD structured data. Injected into <head> at build time by scripts/prerender.mjs
 // (never shipped in the JS bundle).
-export function schemaJson(): string {
+export function schemaJson(pathname = '/'): string {
   const a = SITE.address;
-  const graph = [
+  const graph: Record<string, unknown>[] = [
     {
       '@type': ['ProfessionalService', 'LocalBusiness'],
       '@id': `${SITE.url}/#business`,
@@ -57,7 +57,9 @@ export function schemaJson(): string {
       inLanguage: 'en-IN',
       publisher: { '@id': `${SITE.url}/#business` },
     },
-    {
+  ];
+  if ((pathname.replace(/\/+$/, '') || '/') === '/') {
+    graph.push({
       '@type': 'FAQPage',
       '@id': `${SITE.url}/#faq`,
       mainEntity: FAQS.map((f) => ({
@@ -65,8 +67,8 @@ export function schemaJson(): string {
         name: f.q,
         acceptedAnswer: { '@type': 'Answer', text: f.a },
       })),
-    },
-  ];
+    });
+  }
   // Escape "<" so the JSON can never close the <script> tag early.
   return JSON.stringify({ '@context': 'https://schema.org', '@graph': graph }).replace(/</g, '\\u003c');
 }

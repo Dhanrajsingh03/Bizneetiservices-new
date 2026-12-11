@@ -64,7 +64,6 @@
   background-image: radial-gradient(rgba(255, 255, 255, 0.09) 1px, transparent 1px);
   background-size: 22px 22px;
 }
-
 /* ------------------------------------------------------------------
    Scroll reveal. Only hidden when JS is running (html.js), so content
    is always visible to crawlers / no-JS visitors.
@@ -283,6 +282,22 @@ details > summary::-webkit-details-marker {
 details[open] .faq-icon {
   transform: rotate(45deg);
   @apply bg-primary-500 text-white;
+}
+.faq-answer {
+  transform-origin: top;
+}
+details[open] .faq-answer {
+  animation: faq-answer-in 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@keyframes faq-answer-in {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 /* Nav underline sweep */
@@ -713,7 +728,6 @@ html:not(.js) .work-slot[data-featured] .work-card {
 .pass-ink { background: #171714; color: #fff0e3; }
 .pass-orange { background: #f95d15; color: #fff; }
 .pass-white { background: #fff; color: #0d0d0d; box-shadow: 0 24px 50px -26px rgba(49, 36, 15, 0.55), inset 0 0 0 1px rgba(13, 13, 13, 0.08); }
-.pass-cream { background: #fbe7d4; color: #5d321f; }
 .pass-peach { background: #ffd9bf; color: #7c2612; }
 .pass-rust { background: #b74830; color: #fff1cc; }
 
@@ -787,19 +801,6 @@ html:not(.js) .work-slot[data-featured] .work-card {
 .pass-glass .p-dots .on { color: rgba(255, 255, 255, 0.9); }
 .pass-glass .pass-btn { background: rgba(249, 93, 21, 0.92); box-shadow: 0 0 24px -8px rgba(249, 93, 21, 0.8); }
 .pass-glass .pass-btn:hover { background: #fff; color: #171714; }
-.p-stats { display: grid; }
-.p-stats span {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 0.5rem;
-  padding: calc(var(--card-w) * 0.022) 0;
-  border-bottom: 1px solid color-mix(in srgb, currentColor 18%, transparent);
-  font-size: calc(var(--card-w) * 0.04);
-  font-weight: 600;
-}
-.p-stats b { font-size: calc(var(--card-w) * 0.09); font-weight: 800; letter-spacing: -0.03em; }
-.p-stats em { font-style: normal; color: #f95d15; }
 .p-actions { display: grid; gap: calc(var(--card-w) * 0.03); }
 .p-actions a {
   display: flex;

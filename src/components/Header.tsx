@@ -3,7 +3,8 @@ import { ArrowUpRight, Phone, MessageCircle, Mail } from 'lucide-react';
 import { NAV, SITE, WA_AUDIT } from '@/data/site';
 import Logo from './Logo';
 
-const SECTION_IDS = NAV.map((l) => l.href.slice(1));
+// "/about/" → "/about", "" → "/"
+const norm = (p: string) => p.replace(/\/+$/, '') || '/';
 
 export default function Header() {
   const [scrolled, setScrolled] = useState(false);
@@ -36,20 +37,8 @@ export default function Header() {
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
-  // Active section → highlight its link
-  useEffect(() => {
-    const io = new IntersectionObserver(
-      (entries) => {
-        for (const e of entries) if (e.isIntersecting) setActive(e.target.id);
-      },
-      { rootMargin: '-45% 0px -50% 0px' }
-    );
-    const top = document.getElementById('top');
-    [top, ...SECTION_IDS.map((id) => document.getElementById(id)), document.getElementById('contact')].forEach(
-      (el) => el && io.observe(el)
-    );
-    return () => io.disconnect();
-  }, []);
+  // Current page → highlight its link (read after mount, so the prerendered HTML stays identical)
+  useEffect(() => setActive(norm(window.location.pathname)), []);
 
   // Sliding highlight: sits under the active link, follows the hovered one
   const moveBlob = (el: HTMLElement | null | undefined) => {
@@ -63,7 +52,7 @@ export default function Header() {
     b.style.width = `${el.offsetWidth}px`;
     b.style.transform = `translate3d(${el.offsetLeft}px, 0, 0)`;
   };
-  const activeLink = () => navRef.current?.querySelector<HTMLElement>(`a[href="#${active}"]`);
+  const activeLink = () => (active ? navRef.current?.querySelector<HTMLElement>(`a[href="${active}"]`) : null);
   useEffect(() => {
     moveBlob(activeLink());
     const onResize = () => moveBlob(activeLink());
@@ -107,7 +96,7 @@ export default function Header() {
             : 'mt-0 max-w-7xl rounded-none bg-transparent px-2 py-5 sm:px-3'
         }`}
       >
-        <a href="#top" className="nav-logo" aria-label="Bizneeti Services — back to top" onClick={() => setOpen(false)}>
+        <a href="/" className="nav-logo" aria-label="Bizneeti Services — home" onClick={() => setOpen(false)}>
           <Logo dark={open} />
         </a>
 
@@ -123,7 +112,7 @@ export default function Header() {
               key={l.href}
               href={l.href}
               data-label={l.label}
-              aria-current={active === l.href.slice(1) ? 'true' : undefined}
+              aria-current={active === l.href ? 'page' : undefined}
               onMouseEnter={(e) => moveBlob(e.currentTarget)}
               onFocus={(e) => moveBlob(e.currentTarget)}
               className="nav-link"
@@ -178,12 +167,13 @@ export default function Header() {
       <div id="mobile-nav" className={`nav-overlay lg:hidden ${open ? 'is-open' : ''}`} {...(open ? {} : { inert: '' })}>
         <div className="bg-dots-light absolute inset-0" aria-hidden />
         <nav aria-label="Mobile" className="relative flex flex-1 flex-col justify-center px-6 sm:px-10">
-          {[...NAV, { label: 'Contact', href: '#contact' }].map((l, i) => (
+          {NAV.map((l, i) => (
             <a
               key={l.href}
               href={l.href}
               onClick={() => setOpen(false)}
-              className={`nav-big ${active === l.href.slice(1) ? 'is-active' : ''}`}
+              aria-current={active === l.href ? 'page' : undefined}
+              className={`nav-big ${active === l.href ? 'is-active' : ''}`}
               style={{ '--i': i } as CSSProperties}
             >
               <span className="nav-big-no">{String(i + 1).padStart(2, '0')}</span>
